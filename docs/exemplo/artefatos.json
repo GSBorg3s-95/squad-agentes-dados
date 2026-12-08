@@ -1,0 +1,134 @@
+[
+  {
+    "agente": "engenheiro",
+    "tipo": "metricas",
+    "titulo": "Carga na camada bronze",
+    "conteudo": {
+      "clientes": 4000,
+      "pedidos": 45935
+    },
+    "sql": null
+  },
+  {
+    "agente": "engenheiro",
+    "tipo": "metricas",
+    "titulo": "Tratamento na camada silver",
+    "conteudo": {
+      "pedidos_bronze": 45935,
+      "duplicatas_removidas": 544,
+      "pedidos_silver": 45354,
+      "uf_padronizadas": 60,
+      "categoria_nula_tratada": 40,
+      "quarentena": {
+        "data_futura_ou_invalida": 12,
+        "valor_invalido": 25
+      }
+    },
+    "sql": null
+  },
+  {
+    "agente": "engenheiro",
+    "tipo": "metricas",
+    "titulo": "Testes de qualidade de dados",
+    "conteudo": {
+      "aprovados": 7,
+      "total": 7,
+      "falhas": {}
+    },
+    "sql": null
+  },
+  {
+    "agente": "engenheiro",
+    "tipo": "tabela",
+    "titulo": "Tabelas gold disponíveis",
+    "conteudo": "| tabela              |   linhas |\n|:--------------------|---------:|\n| gold.fct_pedidos    |   36.396 |\n| gold.vendas_mensais |    4.846 |",
+    "sql": null
+  },
+  {
+    "agente": "analista",
+    "tipo": "metricas",
+    "titulo": "Indicadores dos últimos 12 meses",
+    "conteudo": {
+      "receita_12m": 5643772.58,
+      "receita_12m_anterior": 4031289.15,
+      "crescimento_pct": 40.0,
+      "pedidos_12m": 21129.0,
+      "ticket_medio_12m": 267.11,
+      "clientes_ativos_12m": 3057.0
+    },
+    "sql": "with base as (\n  select *, data_pedido > date '2026-11-30' - interval 365 day as ult_12m,\n            data_pedido > date '2026-11-30' - interval 730 day\n              and data_pedido <= date '2026-11-30' - interval 365 day as ant_12m\n  from gold.fct_pedidos\n)\nselect round(sum(valor_liquido) filter (ult_12m), 2) as receita_12m,\n       round(sum(valor_liquido) filter (ant_12m), 2) as receita_12m_anterior,\n       round(100 * (sum(valor_liquido) filter (ult_12m) / sum(valor_liquido) filter (ant_12m) - 1), 1)\n         as crescimento_pct,\n       count(*) filter (ult_12m) as pedidos_12m,\n       round(avg(valor_liquido) filter (ult_12m), 2) as ticket_medio_12m,\n       count(distinct cliente_id) filter (ult_12m) as clientes_ativos_12m\nfrom base"
+  },
+  {
+    "agente": "analista",
+    "tipo": "grafico",
+    "titulo": "Receita líquida por mês (R$)",
+    "conteudo": "graficos/receita-liquida-por-mes-r.png",
+    "sql": "select mes, sum(valor_liquido) as receita from gold.fct_pedidos group by 1 order by 1"
+  },
+  {
+    "agente": "analista",
+    "tipo": "tabela",
+    "titulo": "Receita por categoria (últimos 12 meses)",
+    "conteudo": "| categoria     |      receita |   pedidos |   ticket_medio |   participacao_pct |\n|:--------------|-------------:|----------:|---------------:|-------------------:|\n| Eletrônicos   | 2.984.175,52 |     3.849 |         775,31 |              52,88 |\n| Casa          |   925.296,96 |     4.644 |         199,25 |              16,40 |\n| Moda          |   806.480,94 |     5.289 |         152,48 |              14,29 |\n| Esporte       |   503.350,22 |     2.190 |         229,84 |               8,92 |\n| Beleza        |   320.233,95 |     3.509 |          91,26 |               5,67 |\n| Livros        |   100.491,02 |     1.630 |          61,65 |               1,78 |\n| Não informada |     3.743,97 |        18 |         208,00 |               0,07 |",
+    "sql": "select categoria, sum(valor_liquido) as receita, count(*) as pedidos, avg(valor_liquido) as ticket_medio, 100 * sum(valor_liquido) / sum(sum(valor_liquido)) over () as participacao_pct from gold.fct_pedidos where data_pedido > date '2026-11-30' - interval 365 day group by 1 order by receita desc"
+  },
+  {
+    "agente": "analista",
+    "tipo": "grafico",
+    "titulo": "Receita por categoria, últimos 12 meses (R$)",
+    "conteudo": "graficos/receita-por-categoria-ultimos-12-meses-r.png",
+    "sql": "select categoria, sum(valor_liquido) as receita, count(*) as pedidos, avg(valor_liquido) as ticket_medio, 100 * sum(valor_liquido) / sum(sum(valor_liquido)) over () as participacao_pct from gold.fct_pedidos where data_pedido > date '2026-11-30' - interval 365 day group by 1 order by receita desc"
+  },
+  {
+    "agente": "cientista",
+    "tipo": "tabela",
+    "titulo": "Previsão de receita: próximos 3 meses",
+    "conteudo": "| mes     |   receita_prevista |   limite_inferior |   limite_superior |\n|:--------|-------------------:|------------------:|------------------:|\n| 2026-12 |            642.585 |           597.073 |           688.098 |\n| 2027-01 |            536.137 |           490.625 |           581.649 |\n| 2027-02 |            547.477 |           501.965 |           592.989 |",
+    "sql": null
+  },
+  {
+    "agente": "cientista",
+    "tipo": "grafico",
+    "titulo": "Receita mensal: real e previsão",
+    "conteudo": "graficos/previsao-receita.png",
+    "sql": null
+  },
+  {
+    "agente": "cientista",
+    "tipo": "metricas",
+    "titulo": "Qualidade do modelo de previsão",
+    "conteudo": {
+      "modelo": "Regressão linear: tendência + efeito Black Friday/Natal",
+      "erro médio no backtest (MAPE)": "7,2%"
+    },
+    "sql": null
+  },
+  {
+    "agente": "cientista",
+    "tipo": "tabela",
+    "titulo": "Clientes ativos por faixa de risco de churn",
+    "conteudo": "| risco   |   clientes |   receita_12m |   prob_media |\n|:--------|-----------:|--------------:|-------------:|\n| baixo   |      1.527 |  4.376.086,05 |         0,17 |\n| médio   |        770 |    673.930,99 |         0,48 |\n| alto    |        761 |    593.755,54 |         0,77 |",
+    "sql": null
+  },
+  {
+    "agente": "cientista",
+    "tipo": "tabela",
+    "titulo": "O que mais explica o churn (importância no modelo)",
+    "conteudo": "| variavel      |   importancia |\n|:--------------|--------------:|\n| recencia_dias |          0,65 |\n| valor_total   |          0,10 |\n| frequencia    |          0,07 |\n| pedidos_90d   |          0,06 |",
+    "sql": null
+  },
+  {
+    "agente": "cientista",
+    "tipo": "metricas",
+    "titulo": "Modelo de churn",
+    "conteudo": {
+      "modelo": "Gradient Boosting (scikit-learn)",
+      "auc_teste": 0.825,
+      "taxa_churn_historica_pct": 44.8,
+      "clientes_ativos_avaliados": 3058,
+      "clientes_risco_alto": 761,
+      "receita_12m_em_risco": 593755.54
+    },
+    "sql": null
+  }
+]

@@ -1,0 +1,12 @@
+Modo: demonstração (sem ANTHROPIC_API_KEY)
+
+🧭 tech_lead: entendi a demanda e montei o plano (engenheiro → analista → cientista → apresentador)
+🛠️  engenheiro: Carreguei 45.935 pedidos e 4.000 clientes na bronze. Na silver removi 544 duplicatas e mandei 37 pedidos para quarentena. Qualidade: 7/7 testes aprovados. Gold pronta com 2 tabelas.
+🧭 tech_lead: deleguei para analista
+📊 analista: Principais números: receita dos últimos 12 meses de R$ 5.643.773 (+40,0% sobre os 12 anteriores); ticket médio de R$ 267,11 e 3.057 clientes ativos; Eletrônicos lidera com 53% da receita.
+🧭 tech_lead: deleguei para cientista
+🧪 cientista: Previsão de R$ 1.726.199 para os próximos 3 meses (erro médio de 7,2% no backtest); 761 clientes com risco alto de churn e R$ 593.756 de receita anual em risco (AUC 0,82).
+🧭 tech_lead: plano concluído, chamando o apresentador
+🎤 apresentador: relatório pronto em relatorio.md
+
+✅ Relatório: docs/exemplo/relatorio.md

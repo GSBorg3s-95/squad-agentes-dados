@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Testes (modo demonstração, sem chave de API)
+        run: pytest -v
+      - name: Squad de ponta a ponta
+        run: |
+          python -m squad.cli "Receita por mês e categoria, previsão de 3 meses e risco de churn" --saida saida/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-squad
+          path: saida/ci/
